@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Habits — Track Your Streak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    /* ── DARK THEME (UNCHANGED) ── */
+    [data-theme="dark"] {
+      --bg: #080808;
+      --surface: #101010;
+      --surface2: #141414;
+      --border: #1e1e1e;
+      --text: #f0f0f0;
+      --text2: #aaa;
+      --muted: #555;
+      --muted2: #2a2a2a;
+      --accent: #e8ff47;
+      --accent-rgb: 232,255,71;
+      --accent2: #ff4f1f;
+      --green: #00e676;
+      --red: #ff4444;
+      --card-bg: #101010;
+      --progress-track: #1e1e1e;
+      --font-title: 'Bebas Neue', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --radius: 12px;
+      --hero-size: 64px;
+      --chart-grid: rgba(255,255,255,0.05);
+    }
+
+    /* ── PINTEREST / AESTHETIC THEME ── */
+    [data-theme="pinterest"] {
+      --bg: #faf7f5;
+      --surface: #ffffff;
+      --surface2: #fdf9f7;
+      --border: #ecddd8;
+      --text: #2c1810;
+      --text2: #8b6f69;
+      --muted: #b89993;
+      --muted2: #f5ede9;
+      --accent: #cb4d3e;
+      --accent-rgb: 203,77,62;
+      --accent2: #e8956d;
+      --accent3: #d4826a;
+      --pink: #f2b8b0;
+      --blush: #fde8e4;
+      --sage: #8fab8f;
+      --cream: #fdf6f0;
+      --green: #7ab07a;
+      --red: #c0392b;
+      --card-bg: #ffffff;
+      --progress-track: #f5e6e2;
+      --font-title: 'DM Serif Display', serif;
+      --font-body: 'Manrope', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --radius: 16px;
+      --hero-size: 54px;
+      --chart-grid: rgba(203,77,62,0.07);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    /* Pinterest background texture */
+    [data-theme="pinterest"] body {
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(242,184,176,0.25) 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 100%, rgba(212,130,106,0.15) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 50%, rgba(253,230,228,0.2) 0%, transparent 60%);
+    }
+
+    /* Pinterest decorative corner */
+    [data-theme="pinterest"] body::before {
+      content: '';
+      position: fixed;
+      top: 0; right: 0;
+      width: 300px; height: 300px;
+      background: radial-gradient(ellipse at top right, rgba(242,184,176,0.3) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── THEME TOGGLE ── */
+    .theme-toggle {
+      position: fixed;
+      top: 24px; right: 24px;
+      z-index: 999;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      font-family: var(--font-body);
+      font-weight: 500;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    [data-theme="pinterest"] .theme-toggle {
+      box-shadow: 0 4px 20px rgba(203,77,62,0.12);
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 48px 0 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .header-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    [data-theme="pinterest"] .header-date {
+      color: var(--accent3);
+      letter-spacing: 2px;
+    }
+
+    .header-title {
+      font-family: var(--font-title);
+      font-size: var(--hero-size);
+      letter-spacing: 3px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    [data-theme="pinterest"] .header-title {
+      letter-spacing: 1px;
+      font-style: italic;
+      font-size: 52px;
+      color: var(--text);
+    }
+
+    .header-title span { color: var(--accent); }
+
+    [data-theme="pinterest"] .header-title span {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .header-subtitle {
+      display: none;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    [data-theme="pinterest"] .header-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--accent3);
+      letter-spacing: 0.5px;
+    }
+
+    .header-stats { display: flex; gap: 24px; align-items: flex-end; }
+
+    .header-stats { display: flex; gap: 10px; align-items: flex-end; }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 90px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .stat-box:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    /* accent top bar on each card */
+    .stat-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    .stat-box:hover::before { opacity: 1; }
+
+    .stat-icon {
+      font-size: 16px;
+      margin-bottom: 6px;
+      display: block;
+      line-height: 1;
+    }
+
+    .stat-num {
+      font-family: var(--font-title);
+      font-size: 32px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    [data-theme="pinterest"] .stat-box {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.07);
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 4px;
+      margin-bottom: 32px;
+      width: fit-content;
+    }
+
+    .tab {
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--muted);
+      border: none;
+      background: none;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* ── ADD HABIT ── */
+    .add-wrap { display: flex; gap: 10px; margin-bottom: 32px; }
+
+    .add-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-input:focus { border-color: var(--accent); }
+    .add-input::placeholder { color: var(--muted); }
+
+    [data-theme="pinterest"] .add-input::placeholder { color: var(--muted); font-style: italic; }
+
+    .emoji-pick {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+      outline: none;
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ── DAILY PROGRESS ── */
+    .daily-progress { margin-bottom: 28px; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .progress-pct {
+      font-family: var(--font-title);
+      font-size: 24px;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--progress-track);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 6px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── HABIT CARDS ── */
+    .habits-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .habit-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-theme="pinterest"] .habit-card {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.06);
+    }
+
+    [data-theme="pinterest"] .habit-card:hover {
+      box-shadow: 0 4px 24px rgba(203,77,62,0.12);
+      transform: translateY(-1px);
+    }
+
+    .habit-card.done { border-color: rgba(var(--accent-rgb),0.35); background: rgba(var(--accent-rgb),0.04); }
+
+    .habit-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+
+    .habit-card.done::before { background: var(--accent); }
+
+    .habit-emoji { font-size: 28px; flex-shrink: 0; width: 44px; text-align: center; }
+
+    .habit-info { flex: 1; min-width: 0; }
+
+    .habit-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .habit-card.done .habit-name { text-decoration: line-through; color: var(--muted); }
+
+    .habit-meta { display: flex; align-items: center; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+
+    .streak-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .best-badge { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+    .week-dots { display: flex; gap: 4px; align-items: center; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted2); }
+    .dot.filled { background: var(--accent); }
+    .dot.today { outline: 1.5px solid var(--accent); outline-offset: 1px; }
+
+    .habit-check {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: transparent;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .habit-card.done .habit-check { background: var(--accent); border-color: var(--accent); color: #000; }
+    .habit-check:hover { border-color: var(--accent); }
+
+    .habit-delete {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .habit-card:hover .habit-delete { opacity: 1; }
+    .habit-delete:hover { color: var(--red); }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── WEEKLY VIEW ── */
+    .weekly-view { display: none; }
+    .weekly-view.active { display: block; }
+    .daily-view.hidden { display: none; }
+
+    .week-nav { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+
+    .week-nav-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .week-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .week-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--muted); flex: 1; text-align: center; }
+
+    .day-headers { display: grid; grid-template-columns: 180px repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+
+    .day-header {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 8px 4px;
+    }
+
+    .day-header.today-col { color: var(--accent); font-weight: 700; }
+
+    .weekly-grid { display: flex; flex-direction: column; gap: 6px; }
+
+    .weekly-habit-row {
+      display: grid;
+      grid-template-columns: 180px repeat(7, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      align-items: center;
+    }
+
+    .weekly-habit-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .weekly-cell { display: flex; align-items: center; justify-content: center; }
+
+    .weekly-dot {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .weekly-dot.done { background: var(--accent); border-color: var(--accent); color: #000; }
+    .weekly-dot.today-cell { border-color: var(--accent); }
+    .weekly-dot:hover { border-color: var(--accent); }
+
+    /* ═══════════════════════════════════════════
+       ── ANALYTICS VIEW (NEW) ──
+    ═══════════════════════════════════════════ */
+    .analytics-wrap { padding-top: 8px; }
+
+    /* Top KPI row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); }
+
+    [data-theme="dark"] .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      opacity: 0.6;
+    }
+
+    [data-theme="pinterest"] .kpi-card {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.07);
+    }
+
+    [data-theme="pinterest"] .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--pink), var(--accent));
+    }
+
+    .kpi-icon { font-size: 22px; margin-bottom: 10px; }
+
+    .kpi-value {
+      font-family: var(--font-title);
+      font-size: 34px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Chart cards */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    [data-theme="pinterest"] .chart-card {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.06);
+    }
+
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .chart-card-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    [data-theme="pinterest"] .chart-card-title {
+      color: var(--accent3);
+    }
+
+    .chart-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+      background: rgba(var(--accent-rgb), 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+    }
+
+    .chart-card canvas { max-height: 220px; }
+
+    /* Heatmap */
+    .heatmap-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    [data-theme="pinterest"] .heatmap-wrap {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.06);
+    }
+
+    .heatmap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .heatmap-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    [data-theme="pinterest"] .heatmap-title { color: var(--accent3); }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+    }
+
+    .heatmap-col { display: flex; flex-direction: column; gap: 3px; }
+
+    .heatmap-month-label {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .heatmap-cell {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 3px;
+      background: var(--muted2);
+      transition: all 0.15s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    [data-theme="dark"] .heatmap-cell.lvl1 { background: rgba(232,255,71,0.2); }
+    [data-theme="dark"] .heatmap-cell.lvl2 { background: rgba(232,255,71,0.45); }
+    [data-theme="dark"] .heatmap-cell.lvl3 { background: rgba(232,255,71,0.7); }
+    [data-theme="dark"] .heatmap-cell.lvl4 { background: #e8ff47; }
+
+    [data-theme="pinterest"] .heatmap-cell { background: #f5ede9; }
+    [data-theme="pinterest"] .heatmap-cell.lvl1 { background: rgba(203,77,62,0.2); }
+    [data-theme="pinterest"] .heatmap-cell.lvl2 { background: rgba(203,77,62,0.45); }
+    [data-theme="pinterest"] .heatmap-cell.lvl3 { background: rgba(203,77,62,0.7); }
+    [data-theme="pinterest"] .heatmap-cell.lvl4 { background: #cb4d3e; }
+
+    .heatmap-cell:hover { transform: scale(1.3); z-index: 2; }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+
+    .heatmap-legend-label { font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+    /* Bottom row: best habit + radar-ish */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bottom-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    [data-theme="pinterest"] .bottom-card {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.06);
+    }
+
+    .bottom-card-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    [data-theme="pinterest"] .bottom-card-title { color: var(--accent3); }
+
+    /* Habit rank list */
+    .habit-rank-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .habit-rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-num {
+      font-family: var(--font-title);
+      font-size: 18px;
+      color: var(--muted);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .rank-num.top { color: var(--accent); }
+
+    .rank-info { flex: 1; min-width: 0; }
+
+    .rank-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-bar-wrap {
+      height: 4px;
+      background: var(--muted2);
+      border-radius: 4px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .rank-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    .rank-streak {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Consistency score ring */
+    .score-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: calc(100% - 40px);
+      gap: 8px;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 120px;
+      height: 120px;
+    }
+
+    .score-ring svg { transform: rotate(-90deg); }
+
+    .score-ring-bg { fill: none; stroke: var(--muted2); stroke-width: 8; }
+    .score-ring-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1); }
+
+    .score-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-value {
+      font-family: var(--font-title);
+      font-size: 28px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .score-unit {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .score-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .score-sub {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Pinterest decorative elements */
+    [data-theme="pinterest"] .decor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blush);
+      border: 1px solid var(--pink);
+      border-radius: 50px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--accent);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+    }
+
+    /* ── DAY SELECTOR ── */
+    .day-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: -18px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .day-selector-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .day-pills { display: flex; gap: 5px; }
+
+    .day-pill {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: none;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      letter-spacing: 0;
+    }
+
+    .day-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+
+    .day-pill:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+
+    .day-preset {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .day-preset:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* scheduled-off dot in daily view */
+    .habit-card.scheduled-off {
+      opacity: 0.45;
+    }
+
+    .scheduled-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      background: var(--muted2);
+      border-radius: 50px;
+      padding: 2px 8px;
+    }
+
+    /* ── WEEKLY CHARTS ── */
+    .weekly-charts {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .weekly-chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    [data-theme="pinterest"] .weekly-chart-card {
+      box-shadow: 0 2px 16px rgba(203,77,62,0.06);
+    }
+
+    .weekly-chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .weekly-chart-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    [data-theme="pinterest"] .weekly-chart-title { color: var(--accent3); }
+
+    .weekly-chart-card canvas { max-height: 180px; }
+
+    /* Empty */
+    .empty { text-align: center; padding: 60px 0; color: var(--muted); }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-text { font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: #000;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .bottom-row { grid-template-columns: 1fr; }
+      .day-headers { grid-template-columns: 100px repeat(7, 1fr); }
+      .weekly-habit-row { grid-template-columns: 100px repeat(7, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌸 Aesthetic Mode</button>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="header-date" id="headerDate"></div>
+      <div class="header-title" id="headerTitle">HABITS</div>
+      <div class="header-subtitle" id="headerSub">your daily rituals ✨</div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-box">
+        <span class="stat-icon">📋</span>
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Habits</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon">✅</span>
+        <div class="stat-num" id="statDone">0</div>
+        <div class="stat-label">Done Today</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon">🔥</span>
+        <div class="stat-num" id="statBest">0</div>
+        <div class="stat-label">Best Streak</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('daily', this)">Daily</button>
+    <button class="tab" onclick="switchTab('weekly', this)">Weekly</button>
+    <button class="tab" onclick="switchTab('analytics', this)">Analytics</button>
+  </div>
+
+  <!-- ADD HABIT -->
+  <div class="add-wrap">
+    <select class="emoji-pick" id="emojiPick">
+      <option>💪</option><option>📚</option><option>🏃</option><option>💧</option>
+      <option>🧘</option><option>🎯</option><option>✍️</option><option>🎵</option>
+      <option>🥗</option><option>😴</option><option>🧠</option><option>💻</option>
+      <option>🚴</option><option>🌅</option><option>🙏</option><option>🎨</option>
+      <option>💄</option><option>🌸</option><option>🫧</option><option>🌿</option>
+    </select>
+    <input class="add-input" id="habitInput" type="text" placeholder="Add a new habit..." maxlength="40" onkeydown="if(event.key==='Enter')addHabit()"/>
+    <button class="add-btn" onclick="addHabit()">+ Add</button>
+  </div>
+  <!-- Day Selector -->
+  <div class="day-selector-wrap">
+    <span class="day-selector-label">Active days</span>
+    <div class="day-pills" id="dayPills">
+      <button class="day-pill active" data-day="0">S</button>
+      <button class="day-pill active" data-day="1">M</button>
+      <button class="day-pill active" data-day="2">T</button>
+      <button class="day-pill active" data-day="3">W</button>
+      <button class="day-pill active" data-day="4">T</button>
+      <button class="day-pill active" data-day="5">F</button>
+      <button class="day-pill active" data-day="6">S</button>
+    </div>
+    <button class="day-preset" onclick="setPreset('weekdays')">Weekdays</button>
+    <button class="day-preset" onclick="setPreset('all')">All</button>
+    <button class="day-preset" onclick="setPreset('weekend')">Weekend</button>
+  </div>
+
+  <!-- DAILY VIEW -->
+  <div class="daily-view" id="dailyView">
+    <div class="daily-progress">
+      <div class="progress-header">
+        <span class="progress-label">Today's Progress</span>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="section-label">Today</div>
+    <div class="habits-list" id="habitsList"></div>
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="empty-icon">🎯</div>
+      <div class="empty-text">No habits yet — add one above!</div>
+    </div>
+  </div>
+
+  <!-- WEEKLY VIEW -->
+  <div class="weekly-view" id="weeklyView">
+    <div class="week-nav">
+      <button class="week-nav-btn" onclick="changeWeek(-1)">←</button>
+      <div class="week-label" id="weekLabel"></div>
+      <button class="week-nav-btn" onclick="changeWeek(1)">→</button>
+    </div>
+    <div class="day-headers" id="dayHeaders"></div>
+    <div class="weekly-grid" id="weeklyGrid"></div>
+
+    <!-- Weekly Charts -->
+    <div class="weekly-charts" id="weeklyCharts" style="display:none">
+      <div class="weekly-chart-card" style="grid-column: 1 / -1">
+        <div class="weekly-chart-header">
+          <div class="weekly-chart-title">Week Completion Trend</div>
+          <div class="chart-badge" id="weekTrendBadge">this week</div>
+        </div>
+        <canvas id="weeklyLineChart"></canvas>
+      </div>
+      <div class="weekly-chart-card">
+        <div class="weekly-chart-header">
+          <div class="weekly-chart-title">Daily Completions</div>
+          <div class="chart-badge" id="weekTotalBadge">0 this week</div>
+        </div>
+        <canvas id="weeklyBarChart"></canvas>
+      </div>
+      <div class="weekly-chart-card">
+        <div class="weekly-chart-header">
+          <div class="weekly-chart-title">Per-Habit Progress</div>
+          <div class="chart-badge" id="weekRateBadge">0% avg</div>
+        </div>
+        <canvas id="weeklyHabitChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS VIEW -->
+  <div class="weekly-view" id="analyticsView">
+    <div class="analytics-wrap">
+
+      <!-- KPI Row -->
+      <div class="kpi-row" id="kpiRow"></div>
+
+      <!-- 30-day completion line chart -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div class="chart-card-title">Completion Rate — Last 30 Days</div>
+          <div class="chart-badge" id="avgBadge">avg 0%</div>
+        </div>
+        <canvas id="completionChart"></canvas>
+      </div>
+
+      <!-- Streak bar chart -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div class="chart-card-title">Streak Overview</div>
+          <div class="chart-badge">current vs best</div>
+        </div>
+        <canvas id="streakChart"></canvas>
+      </div>
+
+      <!-- Activity heatmap -->
+      <div class="heatmap-wrap">
+        <div class="heatmap-header">
+          <div class="heatmap-title">Activity Heatmap — Past 90 Days</div>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="heatmap-legend">
+          <span class="heatmap-legend-label">Less</span>
+          <div class="legend-dot" style="background:var(--muted2)"></div>
+          <div class="legend-dot lvl1 heatmap-cell" style="width:10px;height:10px;border-radius:2px;aspect-ratio:unset"></div>
+          <div class="legend-dot lvl2 heatmap-cell" style="width:10px;height:10px;border-radius:2px;aspect-ratio:unset"></div>
+          <div class="legend-dot lvl3 heatmap-cell" style="width:10px;height:10px;border-radius:2px;aspect-ratio:unset"></div>
+          <div class="legend-dot lvl4 heatmap-cell" style="width:10px;height:10px;border-radius:2px;aspect-ratio:unset"></div>
+          <span class="heatmap-legend-label">More</span>
+        </div>
+      </div>
+
+      <!-- Bottom row: ranking + consistency ring -->
+      <div class="bottom-row">
+        <div class="bottom-card">
+          <div class="bottom-card-title">🏆 Habit Ranking</div>
+          <div class="habit-rank-list" id="habitRankList"></div>
+        </div>
+        <div class="bottom-card">
+          <div class="bottom-card-title">💫 Consistency Score</div>
+          <div class="score-wrap">
+            <div class="score-ring">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle class="score-ring-bg" cx="60" cy="60" r="52"/>
+                <circle class="score-ring-fill" id="scoreRingFill" cx="60" cy="60" r="52"
+                  stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+              </svg>
+              <div class="score-center">
+                <div class="score-value" id="scoreValue">0</div>
+                <div class="score-unit">/ 100</div>
+              </div>
+            </div>
+            <div class="score-label" id="scoreLabel">No data yet</div>
+            <div class="score-sub" id="scoreSub"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── DATA ──
+  let habits = JSON.parse(localStorage.getItem('habits_v3') || '[]')
+  let weekOffset = 0
+  let completionChart = null
+  let streakChart = null
+  let weeklyBarChart = null
+  let weeklyHabitChart = null
+  let weeklyLineChart = null
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+
+  function theme() { return document.documentElement.getAttribute('data-theme') }
+  function isDark() { return theme() === 'dark' }
+
+  function todayKey() {
+    const d = new Date()
+    return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`
+  }
+
+  function dateKey(date) {
+    return `${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}`
+  }
+
+  function save() { localStorage.setItem('habits_v3', JSON.stringify(habits)) }
+
+  // ── THEME ──
+  function toggleTheme() {
+    const html = document.documentElement
+    const current = html.getAttribute('data-theme')
+    const next = current === 'dark' ? 'pinterest' : 'dark'
+    html.setAttribute('data-theme', next)
+    const btn = document.getElementById('themeBtn')
+    btn.textContent = next === 'dark' ? '🌸 Aesthetic Mode' : '🖤 Dark Mode'
+    document.getElementById('headerTitle').textContent = next === 'pinterest' ? 'Your Rituals' : 'HABITS'
+    document.getElementById('headerSub').style.display = next === 'pinterest' ? 'block' : 'none'
+    renderAnalytics()
+  }
+
+  // ── DAY SELECTOR ──
+  function getSelectedDays() {
+    return [...document.querySelectorAll('.day-pill.active')].map(b => +b.dataset.day)
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('day-pill')) {
+      e.target.classList.toggle('active')
+    }
+  })
+
+  function setPreset(preset) {
+    document.querySelectorAll('.day-pill').forEach(b => {
+      const d = +b.dataset.day
+      if (preset === 'all') b.classList.add('active')
+      else if (preset === 'weekdays') b.classList.toggle('active', d >= 1 && d <= 5)
+      else if (preset === 'weekend') b.classList.toggle('active', d === 0 || d === 6)
+    })
+  }
+
+  // ── ADD ──
+  function addHabit() {
+    const name = document.getElementById('habitInput').value.trim()
+    if (!name) return
+    const emoji = document.getElementById('emojiPick').value
+    const activeDays = getSelectedDays()
+    habits.push({ id: Date.now(), name, emoji, completions: {}, streak: 0, bestStreak: 0, activeDays })
+    document.getElementById('habitInput').value = ''
+    save()
+    render()
+    showToast(`${emoji} Added!`)
+  }
+
+  // ── TOGGLE ──
+  function toggleHabit(id, dateStr) {
+    const habit = habits.find(h => h.id === id)
+    if (!habit) return
+    const done = habit.completions[dateStr]
+    if (done) delete habit.completions[dateStr]
+    else habit.completions[dateStr] = true
+    recalcStreak(habit)
+    save()
+    render()
+    if (!done) showToast(`${habit.emoji} ${habit.name} — done! 🔥`)
+  }
+
+  // ── STREAK ── (respects scheduled days)
+  function isScheduled(habit, date) {
+    if (!habit.activeDays || habit.activeDays.length === 7) return true
+    return habit.activeDays.includes(date.getDay())
+  }
+
+  function recalcStreak(habit) {
+    let streak = 0
+    const today = new Date()
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(today); d.setDate(d.getDate() - i)
+      if (!isScheduled(habit, d)) continue   // skip non-scheduled days
+      if (habit.completions[dateKey(d)]) streak++
+      else break
+    }
+    habit.streak = streak
+    habit.bestStreak = Math.max(habit.bestStreak || 0, streak)
+  }
+
+  // ── DELETE ──
+  function deleteHabit(id) {
+    habits = habits.filter(h => h.id !== id)
+    save()
+    render()
+    showToast('Habit removed')
+  }
+
+  // ── WEEK HELPERS ──
+  function getWeekDays(offset = 0) {
+    const today = new Date()
+    const day = today.getDay()
+    const start = new Date(today)
+    start.setDate(today.getDate() - day + (offset * 7))
+    return Array.from({length: 7}, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d })
+  }
+
+  function getLast7Days() {
+    return Array.from({length: 7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6-i)); return d })
+  }
+
+  // ── RENDER ──
+  function render() {
+    renderHeader()
+    const tab = document.querySelector('.tab.active').textContent.toLowerCase().trim()
+    if (tab === 'daily') renderDaily()
+    else if (tab === 'weekly') renderWeekly()
+    else renderAnalytics()
+  }
+
+  function renderHeader() {
+    const today = new Date()
+    document.getElementById('headerDate').textContent =
+      today.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }).toUpperCase()
+    const done = habits.filter(h => h.completions[todayKey()]).length
+    const best = habits.reduce((m, h) => Math.max(m, h.bestStreak || 0), 0)
+    document.getElementById('statTotal').textContent = habits.length
+    document.getElementById('statDone').textContent = done
+    document.getElementById('statBest').textContent = best
+    const pct = habits.length ? Math.round(done / habits.length * 100) : 0
+    document.getElementById('progressPct').textContent = pct + '%'
+    document.getElementById('progressFill').style.width = pct + '%'
+  }
+
+  function renderDaily() {
+    const list = document.getElementById('habitsList')
+    const empty = document.getElementById('emptyState')
+    const today = todayKey()
+    const todayDate = new Date()
+    const last7 = getLast7Days()
+    if (!habits.length) { list.innerHTML = ''; empty.style.display = 'block'; return }
+    empty.style.display = 'none'
+    list.innerHTML = habits.map(h => {
+      const done = !!h.completions[today]
+      const scheduled = isScheduled(h, todayDate)
+      const dots = last7.map(d => {
+        const key = dateKey(d)
+        const sched = isScheduled(h, d)
+        return `<div class="dot ${h.completions[key]?'filled':''} ${key===today?'today':''}" style="${!sched?'opacity:0.25':''}"></div>`
+      }).join('')
+      const dayNames = ['Su','Mo','Tu','We','Th','Fr','Sa']
+      const schedLabel = h.activeDays && h.activeDays.length < 7
+        ? `<span class="scheduled-tag">${h.activeDays.map(d=>dayNames[d]).join(' ')}</span>` : ''
+      return `
+        <div class="habit-card ${done?'done':''} ${!scheduled?'scheduled-off':''}" id="hcard-${h.id}">
+          <div class="habit-emoji">${h.emoji}</div>
+          <div class="habit-info">
+            <div class="habit-name">${h.name}</div>
+            <div class="habit-meta">
+              <div class="streak-badge">🔥 ${h.streak||0} day streak</div>
+              <div class="best-badge">Best: ${h.bestStreak||0}</div>
+              ${schedLabel}
+              <div class="week-dots">${dots}</div>
+            </div>
+          </div>
+          <button class="habit-delete" onclick="deleteHabit(${h.id})">✕</button>
+          <button class="habit-check" onclick="toggleHabit(${h.id},'${today}')" ${!scheduled?'title="Not scheduled today"':''}>✓</button>
+        </div>`
+    }).join('')
+  }
+
+  function renderWeekly() {
+    const weekDays = getWeekDays(weekOffset)
+    const todayStr = todayKey()
+    const start = weekDays[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})
+    const end = weekDays[6].toLocaleDateString('en-US',{month:'short',day:'numeric'})
+    document.getElementById('weekLabel').textContent = `${start} — ${end}`
+    document.getElementById('dayHeaders').innerHTML =
+      `<div class="day-header"></div>` +
+      weekDays.map(d => `<div class="day-header ${dateKey(d)===todayStr?'today-col':''}">${DAYS[d.getDay()]}<br><span style="font-size:13px">${d.getDate()}</span></div>`).join('')
+
+    const chartsEl = document.getElementById('weeklyCharts')
+    if (!habits.length) {
+      document.getElementById('weeklyGrid').innerHTML = `<div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Add habits first</div></div>`
+      chartsEl.style.display = 'none'
+      return
+    }
+
+    document.getElementById('weeklyGrid').innerHTML = habits.map(h => {
+      const cells = weekDays.map(d => {
+        const key = dateKey(d)
+        const done = !!h.completions[key]
+        const isToday = key === todayStr
+        const sched = isScheduled(h, d)
+        const offStyle = !sched ? 'opacity:0.25;pointer-events:none' : ''
+        return `<div class="weekly-cell"><div class="weekly-dot ${done?'done':''} ${isToday?'today-cell':''}" style="${offStyle}" onclick="toggleHabit(${h.id},'${key}')">${done?'✓':(!sched?'–':'')}</div></div>`
+      }).join('')
+      return `<div class="weekly-habit-row"><div class="weekly-habit-name"><span>${h.emoji}</span><span>${h.name}</span></div>${cells}</div>`
+    }).join('')
+
+    // ── Weekly Charts ──
+    chartsEl.style.display = 'grid'
+    const isPint = theme() === 'pinterest'
+    const accent     = isPint ? '#cb4d3e' : '#e8ff47'
+    const accentFade = isPint ? 'rgba(203,77,62,0.18)' : 'rgba(232,255,71,0.18)'
+    const gridColor  = isPint ? 'rgba(203,77,62,0.07)' : 'rgba(255,255,255,0.05)'
+    const textColor  = isPint ? '#b89993' : '#555'
+    const surface    = isPint ? '#ffffff' : '#101010'
+
+    const dayLabels = weekDays.map(d => DAYS[d.getDay()])
+
+    // Count only habits scheduled for each day
+    const dailyCounts = weekDays.map(d => habits.filter(h => isScheduled(h,d) && !!h.completions[dateKey(d)]).length)
+    const dailyMax    = weekDays.map(d => habits.filter(h => isScheduled(h,d)).length)
+    const dailyPct    = weekDays.map((d,i) => dailyMax[i] > 0 ? Math.round(dailyCounts[i]/dailyMax[i]*100) : null)
+
+    const weekTotal = dailyCounts.reduce((a,b)=>a+b,0)
+    const possibleTotal = dailyMax.reduce((a,b)=>a+b,0)
+    const weekAvg = possibleTotal > 0 ? Math.round(weekTotal / possibleTotal * 100) : 0
+    document.getElementById('weekTotalBadge').textContent = `${weekTotal} checks`
+    document.getElementById('weekRateBadge').textContent = `${weekAvg}% avg`
+    document.getElementById('weekTrendBadge').textContent = `${weekAvg}% completion`
+
+    const sharedTooltip = {
+      backgroundColor: surface,
+      titleColor: accent,
+      bodyColor: textColor,
+      borderColor: accent,
+      borderWidth: 1,
+      padding: 10,
+      cornerRadius: 8
+    }
+    const sharedScales = {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'DM Mono', size: 10 } }, border: { color: 'transparent' } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'DM Mono', size: 10 }, stepSize: 1 }, border: { color: 'transparent' } }
+    }
+
+    // ── Line chart with shade (full-width) ──
+    if (weeklyLineChart) weeklyLineChart.destroy()
+    weeklyLineChart = new Chart(document.getElementById('weeklyLineChart'), {
+      type: 'line',
+      data: {
+        labels: dayLabels,
+        datasets: [{
+          label: 'Completion %',
+          data: dailyPct,
+          borderColor: accent,
+          backgroundColor: (ctx) => {
+            const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 200)
+            gradient.addColorStop(0, isPint ? 'rgba(203,77,62,0.35)' : 'rgba(232,255,71,0.35)')
+            gradient.addColorStop(1, isPint ? 'rgba(203,77,62,0)' : 'rgba(232,255,71,0)')
+            return gradient
+          },
+          fill: true,
+          tension: 0.42,
+          pointRadius: 5,
+          pointBackgroundColor: accent,
+          pointBorderColor: surface,
+          pointBorderWidth: 2,
+          pointHoverRadius: 8,
+          borderWidth: 2.5,
+          spanGaps: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...sharedTooltip, callbacks: { label: ctx => ctx.raw !== null ? `${ctx.raw}%` : 'Rest day' } }
+        },
+        scales: {
+          ...sharedScales,
+          y: { ...sharedScales.y, min: 0, max: 100, ticks: { ...sharedScales.y.ticks, callback: v => v+'%' } }
+        }
+      }
+    })
+
+    // ── Bar chart ──
+    if (weeklyBarChart) weeklyBarChart.destroy()
+    weeklyBarChart = new Chart(document.getElementById('weeklyBarChart'), {
+      type: 'bar',
+      data: {
+        labels: dayLabels,
+        datasets: [{
+          data: dailyCounts,
+          backgroundColor: weekDays.map(d => dateKey(d) === todayStr ? accent : accentFade),
+          borderColor: accent,
+          borderWidth: 1.5,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false }, tooltip: { ...sharedTooltip, callbacks: { label: ctx => `${ctx.raw} / ${dailyMax[ctx.dataIndex]} habits` } } },
+        scales: { ...sharedScales, y: { ...sharedScales.y, min: 0, max: Math.max(...dailyMax, 1) } }
+      }
+    })
+
+    // ── Horizontal habit bar ──
+    const habitLabels = habits.map(h => `${h.emoji} ${h.name.substring(0,12)}`)
+    const habitWeekCounts = habits.map(h => weekDays.filter(d => !!h.completions[dateKey(d)]).length)
+    const habitScheduledDays = habits.map(h => weekDays.filter(d => isScheduled(h,d)).length)
+
+    if (weeklyHabitChart) weeklyHabitChart.destroy()
+    weeklyHabitChart = new Chart(document.getElementById('weeklyHabitChart'), {
+      type: 'bar',
+      data: {
+        labels: habitLabels,
+        datasets: [{
+          data: habitWeekCounts,
+          backgroundColor: habitWeekCounts.map((v,i) => v >= habitScheduledDays[i] && v > 0 ? accent : accentFade),
+          borderColor: accent,
+          borderWidth: 1.5,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false }, tooltip: { ...sharedTooltip, callbacks: { label: ctx => `${ctx.raw} / ${habitScheduledDays[ctx.dataIndex]} scheduled days` } } },
+        scales: {
+          x: { ...sharedScales.x, min: 0, max: 7, ticks: { ...sharedScales.x.ticks, stepSize: 1 } },
+          y: { ...sharedScales.y, grid: { display: false } }
+        }
+      }
+    })
+  }
+
+  // ── ANALYTICS (NEW) ──
+  function renderAnalytics() {
+    const isPint = theme() === 'pinterest'
+    const accent      = isPint ? '#ff8fab' : '#e8ff47'
+    const accentFade  = isPint ? 'rgba(255,143,171,0.15)' : 'rgba(232,255,71,0.15)'
+    const gridColor   = isPint ? 'rgba(255,143,171,0.12)' : 'rgba(255,255,255,0.05)'
+    const textColor   = isPint ? '#b89993' : '#555'
+    const surface     = isPint ? '#ffffff' : '#101010'
+
+    // ── Last 30 days data ──
+    const labels = [], completionData = []
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i)
+      labels.push(d.toLocaleDateString('en-US', {month:'short', day:'numeric'}))
+      const key = dateKey(d)
+      if (!habits.length) { completionData.push(0); continue }
+      completionData.push(Math.round(habits.filter(h => !!h.completions[key]).length / habits.length * 100))
+    }
+    const avgPct = completionData.length ? Math.round(completionData.reduce((a,b)=>a+b,0)/completionData.length) : 0
+    document.getElementById('avgBadge').textContent = `avg ${avgPct}%`
+
+    // ── KPI Cards ──
+    const totalCompletions = habits.reduce((s, h) => s + Object.keys(h.completions).length, 0)
+    const todayDone = habits.filter(h => h.completions[todayKey()]).length
+    const avgStreak = habits.length ? Math.round(habits.reduce((s,h) => s+(h.streak||0),0)/habits.length) : 0
+    const bestStreak = habits.reduce((m,h) => Math.max(m,h.bestStreak||0), 0)
+    document.getElementById('kpiRow').innerHTML = [
+      { icon:'✅', value: totalCompletions, label:'Total Completions' },
+      { icon:'🎯', value: `${todayDone}/${habits.length}`, label:'Done Today' },
+      { icon:'🔥', value: avgStreak, label:'Avg Streak (days)' },
+      { icon:'🏆', value: bestStreak, label:'Best Streak Ever' },
+    ].map(k => `
+      <div class="kpi-card">
+        <div class="kpi-icon">${k.icon}</div>
+        <div class="kpi-value">${k.value}</div>
+        <div class="kpi-label">${k.label}</div>
+      </div>`).join('')
+
+    // ── Chart defaults ──
+    const chartDefaults = {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: surface,
+          titleColor: accent,
+          bodyColor: textColor,
+          borderColor: accent,
+          borderWidth: 1,
+          padding: 10,
+          cornerRadius: 8
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: gridColor },
+          ticks: { color: textColor, maxTicksLimit: 8, font: { family: 'DM Mono', size: 10 } },
+          border: { color: 'transparent' }
+        },
+        y: {
+          grid: { color: gridColor },
+          ticks: { color: textColor, font: { family: 'DM Mono', size: 10 } },
+          border: { color: 'transparent' }
+        }
+      }
+    }
+
+    if (completionChart) completionChart.destroy()
+    if (streakChart) streakChart.destroy()
+
+    // ── Completion line chart ──
+    completionChart = new Chart(document.getElementById('completionChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data: completionData,
+          borderColor: accent,
+          backgroundColor: (ctx) => {
+            const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 220)
+            gradient.addColorStop(0, isPint ? 'rgba(255,143,171,0.3)' : 'rgba(232,255,71,0.3)')
+            gradient.addColorStop(1, isPint ? 'rgba(255,143,171,0)' : 'rgba(232,255,71,0)')
+            return gradient
+          },
+          fill: true,
+          tension: 0.45,
+          pointRadius: 3,
+          pointBackgroundColor: accent,
+          pointBorderColor: surface,
+          pointBorderWidth: 2,
+          pointHoverRadius: 6,
+          borderWidth: 2.5
+        }]
+      },
+      options: {
+        ...chartDefaults,
+        scales: {
+          ...chartDefaults.scales,
+          y: {
+            ...chartDefaults.scales.y,
+            min: 0, max: 100,
+            ticks: { ...chartDefaults.scales.y.ticks, callback: v => v + '%' }
+          }
+        }
+      }
+    })
+
+    // ── Streak bar chart ──
+    streakChart = new Chart(document.getElementById('streakChart'), {
+      type: 'bar',
+      data: {
+        labels: habits.map(h => `${h.emoji} ${h.name.substring(0,14)}`),
+        datasets: [
+          {
+            label: 'Current',
+            data: habits.map(h => h.streak || 0),
+            backgroundColor: accent,
+            borderRadius: 8,
+            borderSkipped: false
+          },
+          {
+            label: 'Best',
+            data: habits.map(h => h.bestStreak || 0),
+            backgroundColor: accentFade,
+            borderColor: accent,
+            borderWidth: 1.5,
+            borderRadius: 8,
+            borderSkipped: false
+          }
+        ]
+      },
+      options: {
+        ...chartDefaults,
+        plugins: {
+          ...chartDefaults.plugins,
+          legend: {
+            display: true,
+            labels: { color: textColor, font: { family: 'DM Mono', size: 10 }, boxWidth: 10, boxHeight: 10, borderRadius: 3 }
+          }
+        }
+      }
+    })
+
+    // ── Activity Heatmap (last 90 days by week) ──
+    const heatEl = document.getElementById('heatmapGrid')
+    heatEl.innerHTML = ''
+    const today = new Date()
+    // Build 90 day completion rate data
+    const dayData = {}
+    for (let i = 89; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i)
+      const key = dateKey(d)
+      const done = habits.filter(h => !!h.completions[key]).length
+      const total = habits.length || 1
+      dayData[key] = { done, total, pct: done/total }
+    }
+    // Group by week columns (13 weeks)
+    const weekCols = []
+    for (let w = 12; w >= 0; w--) {
+      const days = []
+      for (let d = 6; d >= 0; d--) {
+        const date = new Date(); date.setDate(today.getDate() - (w*7 + d))
+        days.push(date)
+      }
+      weekCols.push(days)
+    }
+
+    weekCols.forEach((days, wi) => {
+      const col = document.createElement('div')
+      col.className = 'heatmap-col'
+      // Month label for first day of month in this col
+      const firstOfMonth = days.find(d => d.getDate() === 1)
+      const monthLabel = document.createElement('div')
+      monthLabel.className = 'heatmap-month-label'
+      monthLabel.textContent = firstOfMonth
+        ? firstOfMonth.toLocaleDateString('en-US',{month:'short'})
+        : ''
+      col.appendChild(monthLabel)
+      days.forEach(d => {
+        const cell = document.createElement('div')
+        cell.className = 'heatmap-cell'
+        const key = dateKey(d)
+        const info = dayData[key]
+        if (info && info.done > 0) {
+          if (info.pct >= 1) cell.classList.add('lvl4')
+          else if (info.pct >= 0.66) cell.classList.add('lvl3')
+          else if (info.pct >= 0.33) cell.classList.add('lvl2')
+          else cell.classList.add('lvl1')
+        }
+        const fmt = d.toLocaleDateString('en-US',{month:'short',day:'numeric'})
+        cell.title = `${fmt}: ${info ? info.done : 0}/${habits.length} habits`
+        col.appendChild(cell)
+      })
+      heatEl.appendChild(col)
+    })
+
+    // ── Habit Ranking ──
+    const rankEl = document.getElementById('habitRankList')
+    if (!habits.length) {
+      rankEl.innerHTML = `<div style="color:var(--muted);font-size:13px;font-style:italic">Add habits to see rankings!</div>`
+    } else {
+      const sorted = [...habits].sort((a,b) => (b.bestStreak||0) - (a.bestStreak||0))
+      const maxStreak = sorted[0]?.bestStreak || 1
+      rankEl.innerHTML = sorted.slice(0,5).map((h,i) => `
+        <div class="habit-rank-item">
+          <div class="rank-num ${i===0?'top':''}">${i+1}</div>
+          <div class="rank-info">
+            <div class="rank-name">${h.emoji} ${h.name}</div>
+            <div class="rank-bar-wrap">
+              <div class="rank-bar" style="width:${Math.round((h.bestStreak||0)/maxStreak*100)}%"></div>
+            </div>
+          </div>
+          <div class="rank-streak">🔥${h.bestStreak||0}</div>
+        </div>`).join('')
+    }
+
+    // ── Consistency Score ──
+    let score = 0
+    if (habits.length) {
+      const last14 = []
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i)
+        last14.push(dateKey(d))
+      }
+      const possibleChecks = habits.length * 14
+      const actualChecks = habits.reduce((s,h) => s + last14.filter(k => h.completions[k]).length, 0)
+      score = possibleChecks > 0 ? Math.round(actualChecks / possibleChecks * 100) : 0
+    }
+    document.getElementById('scoreValue').textContent = score
+    const circumference = 326.7
+    const offset = circumference - (score / 100) * circumference
+    setTimeout(() => {
+      document.getElementById('scoreRingFill').style.strokeDashoffset = offset
+    }, 100)
+    const labels2 = score >= 80 ? ['🌟 Exceptional', 'Keep it up!'] :
+                   score >= 60 ? ['✨ Great Work', 'You\'re on a roll!'] :
+                   score >= 40 ? ['💪 Building Up', 'Stay consistent!'] :
+                   score > 0  ? ['🌱 Just Starting', 'Small steps count!'] :
+                                 ['No data yet', 'Start tracking!']
+    document.getElementById('scoreLabel').textContent = labels2[0]
+    document.getElementById('scoreSub').textContent = labels2[1]
+  }
+
+  function changeWeek(dir) { weekOffset += dir; renderWeekly() }
+
+  // ── TABS ──
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+    btn.classList.add('active')
+    document.getElementById('dailyView').classList.toggle('hidden', tab !== 'daily')
+    document.getElementById('weeklyView').classList.toggle('active', tab === 'weekly')
+    document.getElementById('analyticsView').classList.toggle('active', tab === 'analytics')
+    render()
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast')
+    t.textContent = msg
+    t.classList.add('show')
+    setTimeout(() => t.classList.remove('show'), 2500)
+  }
+
+  // ── INIT ──
+  habits.forEach(h => recalcStreak(h))
+  render()
+</script>
+</body>
+</html>
